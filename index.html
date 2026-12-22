@@ -10,54 +10,68 @@
 <meta name="theme-color" content="#2b1055">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;background:linear-gradient(180deg,#2b1055 0%,#4a1d6b 45%,#7b2d5b 100%);color:#fff;min-height:100vh}
-.wrap{max-width:520px;margin:0 auto;padding:18px 16px 40px}
+body{font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;background:linear-gradient(180deg,#2b1055 0%,#4a1d6b 45%,#7b2d5b 100%);color:#fff;min-height:100dvh}
+.wrap{max-width:520px;margin:0 auto;padding:10px 14px 14px}
 .hidden{display:none!important}
-h1{font-size:38px;text-align:center;letter-spacing:2px;text-shadow:0 3px 12px rgba(0,0,0,.4)}
-.sub{text-align:center;color:#ffd9ec;margin:6px 0 14px;font-size:15px;line-height:1.6}
-.lights{display:flex;flex-direction:column;align-items:center;gap:10px;background:#1c1c22;border:3px solid #444;border-radius:26px;width:104px;margin:10px auto;padding:16px 0;box-shadow:0 10px 30px rgba(0,0,0,.45)}
-.lamp{width:58px;height:58px;border-radius:50%;background:#333;transition:all .35s}
-.lamp.red.on{background:#ff3b30;box-shadow:0 0 34px #ff3b30}
-.lamp.yellow.on{background:#ffcc00;box-shadow:0 0 34px #ffcc00}
-.lamp.green.on{background:#2ee66b;box-shadow:0 0 34px #2ee66b}
-.card{background:rgba(255,255,255,.96);color:#33203f;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 8px 24px rgba(0,0,0,.3)}
-.card h2{font-size:19px;color:#6d1b7b;margin-bottom:8px}
-.card p,.card li{font-size:16px;line-height:1.75}
-.card ul{padding-left:20px}
-.rule{display:flex;gap:10px;align-items:flex-start;margin:8px 0}
-.dot{flex:0 0 22px;width:22px;height:22px;border-radius:50%;margin-top:3px}
+h1{font-size:30px;text-align:center;letter-spacing:2px;text-shadow:0 3px 12px rgba(0,0,0,.4)}
+.sub{text-align:center;color:#ffd9ec;margin:3px 0 8px;font-size:14px;line-height:1.5}
+.lights{display:flex;flex-direction:row;justify-content:center;align-items:center;gap:14px;background:#1c1c22;border:3px solid #444;border-radius:999px;width:fit-content;margin:6px auto;padding:9px 20px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.lamp{width:42px;height:42px;border-radius:50%;background:#333;transition:all .35s}
+.lamp.red.on{background:#ff3b30;box-shadow:0 0 28px #ff3b30}
+.lamp.yellow.on{background:#ffcc00;box-shadow:0 0 28px #ffcc00}
+.lamp.green.on{background:#2ee66b;box-shadow:0 0 28px #2ee66b}
+.card{background:rgba(255,255,255,.96);color:#33203f;border-radius:16px;padding:12px 14px;margin:10px 0;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.card h2{font-size:17px;color:#6d1b7b;margin-bottom:5px}
+.card p,.card li{font-size:15px;line-height:1.55}
+.card ul{padding-left:18px}
+.rule{display:flex;gap:8px;align-items:flex-start;margin:5px 0}
+.dot{flex:0 0 18px;width:18px;height:18px;border-radius:50%;margin-top:3px}
 .dot.r{background:#ff3b30}.dot.y{background:#ffcc00}.dot.g{background:#2ee66b}
-.btn{display:block;width:100%;border:0;border-radius:16px;padding:16px;font-size:19px;font-weight:800;cursor:pointer;margin:10px 0;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:12px;font-size:17px;font-weight:800;cursor:pointer;margin:8px 0;box-shadow:0 6px 16px rgba(0,0,0,.3)}
 .btn:active{transform:scale(.98)}
 .btn-main{background:linear-gradient(90deg,#ff5e8a,#ff9a3d);color:#fff}
 .btn-sub{background:#fff;color:#6d1b7b}
 .btn-ghost{background:rgba(255,255,255,.15);color:#fff;border:2px solid rgba(255,255,255,.5)}
-.safe{background:#fff3f3;color:#8c1d18;border-radius:14px;padding:12px 14px;font-size:16px;line-height:1.7;text-align:center;margin:14px 0;font-weight:700}
-.hud{display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,.3);border-radius:14px;padding:10px 14px;font-size:16px;font-weight:700;margin-bottom:12px}
-.wheelbox{position:relative;width:300px;height:300px;margin:8px auto}
-#wheel{width:300px;height:300px;transition:transform 3.2s cubic-bezier(.12,.8,.16,1)}
-.pointer{position:absolute;top:-6px;left:50%;transform:translateX(-50%);font-size:34px;color:#ffcc00;text-shadow:0 2px 6px rgba(0,0,0,.6);z-index:2}
-.catname{text-align:center;font-size:24px;font-weight:900;min-height:36px;margin:8px 0}
-.scene{font-size:20px;line-height:1.8;font-weight:700}
-.qmeta{color:#8a5aa0;font-size:14px;font-weight:800;margin-bottom:8px}
-.choices{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:16px}
-.choice{border:3px solid #ddd;background:#fff;border-radius:16px;padding:14px 4px;font-size:18px;font-weight:900;cursor:pointer;color:#33203f}
-.choice .cdot{display:block;width:40px;height:40px;border-radius:50%;margin:0 auto 8px}
+.safe{background:#fff3f3;color:#8c1d18;border-radius:12px;padding:8px 12px;font-size:15px;line-height:1.55;text-align:center;margin:10px 0;font-weight:700}
+.hud{display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,.3);border-radius:12px;padding:8px 12px;font-size:15px;font-weight:700;margin-bottom:8px}
+.wheelbox{position:relative;width:252px;height:252px;margin:4px auto}
+#wheel{width:252px;height:252px;transition:transform 3.2s cubic-bezier(.12,.8,.16,1)}
+.pointer{position:absolute;top:-6px;left:50%;transform:translateX(-50%);font-size:30px;color:#ffcc00;text-shadow:0 2px 6px rgba(0,0,0,.6);z-index:2}
+.catname{text-align:center;font-size:21px;font-weight:900;min-height:30px;margin:5px 0}
+.scene{font-size:18px;line-height:1.6;font-weight:700}
+.qmeta{color:#8a5aa0;font-size:13px;font-weight:800;margin-bottom:5px}
+.choices{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
+.choice{border:3px solid #ddd;background:#fff;border-radius:14px;padding:10px 2px;font-size:16px;font-weight:900;cursor:pointer;color:#33203f}
+.choice .cdot{display:block;width:32px;height:32px;border-radius:50%;margin:0 auto 6px}
 .choice[data-a="red"] .cdot{background:#ff3b30}.choice[data-a="yellow"] .cdot{background:#ffcc00}.choice[data-a="green"] .cdot{background:#2ee66b}
 .choice:disabled{opacity:.55}
 .choice.correct{border-color:#2ee66b;background:#eafff1;opacity:1}
 .choice.wrong{border-color:#ff3b30;background:#fff0f0;opacity:1}
-.feedback{border-radius:16px;padding:16px;margin-top:16px;font-size:17px;line-height:1.75}
+.feedback{border-radius:14px;padding:12px;margin-top:12px;font-size:15px;line-height:1.6}
 .feedback.ok{background:#eafff1;color:#14532d}
 .feedback.no{background:#fff7e0;color:#6b4e00}
-.feedback b{font-size:19px}
-.host{margin-top:10px;font-size:15px;color:#6d1b7b;background:#f7e8ff;border-radius:12px;padding:10px 12px;line-height:1.7}
-.bigscore{text-align:center;font-size:56px;font-weight:900;margin:6px 0}
-.review li{margin:10px 0}
-.tag{display:inline-block;border-radius:999px;padding:2px 10px;color:#fff;font-size:13px;font-weight:800;margin-right:6px}
+.feedback b{font-size:17px}
+.host{margin-top:8px;font-size:14px;color:#6d1b7b;background:#f7e8ff;border-radius:10px;padding:8px 10px;line-height:1.55}
+.bigscore{text-align:center;font-size:42px;font-weight:900;margin:2px 0}
+.review li{margin:6px 0;font-size:14px;line-height:1.5}
+.review summary{font-size:17px;font-weight:800;color:#6d1b7b;cursor:pointer;list-style:none}
+.review summary::-webkit-details-marker{display:none}
+.review[open] summary{margin-bottom:6px}
+.tag{display:inline-block;border-radius:999px;padding:1px 9px;color:#fff;font-size:12px;font-weight:800;margin-right:6px}
 .tag.red{background:#ff3b30}.tag.yellow{background:#e6a800}.tag.green{background:#18b957}
-footer{text-align:center;color:#e9c8ff;font-size:13px;line-height:1.7;margin-top:18px}
-@media(max-width:380px){h1{font-size:32px}.wheelbox,#wheel{width:264px;height:264px}.scene{font-size:18px}}
+footer{text-align:center;color:#e9c8ff;font-size:12px;line-height:1.55;margin-top:8px}
+@media(max-width:380px){h1{font-size:27px}.wheelbox,#wheel{width:230px;height:230px}.scene{font-size:17px}.lamp{width:38px;height:38px}}
+@media(max-height:760px){
+ .wrap{padding:8px 12px 10px}h1{font-size:26px}.sub{font-size:13px;margin:2px 0 6px}
+ .lights{padding:7px 16px;gap:12px;margin:4px auto}.lamp{width:36px;height:36px}
+ .card{padding:10px 12px;margin:8px 0}.card p,.card li{font-size:14px;line-height:1.5}
+ .btn{padding:10px;font-size:16px;margin:6px 0}.safe{font-size:14px;padding:7px 10px;margin:8px 0}
+ .wheelbox,#wheel{width:222px;height:222px}.catname{font-size:19px;min-height:26px}
+ .scene{font-size:16px}.choice{padding:8px 2px}.choice .cdot{width:28px;height:28px}
+ .feedback{font-size:14px;padding:10px;margin-top:10px}.host{font-size:13px}
+ .bigscore{font-size:36px}.review li{font-size:13px;margin:4px 0}
+ footer{margin-top:6px}
+}
 </style>
 </head>
 <body>
@@ -97,10 +111,10 @@ footer{text-align:center;color:#e9c8ff;font-size:13px;line-height:1.7;margin-top
   <!-- 答題 -->
   <section id="scr-quiz" class="hidden">
     <div class="hud"><span id="hud-round2">第 1 / 3 張</span><span id="hud-score2">得分 0</span></div>
-    <div class="lights" style="width:76px;padding:10px 0;margin:4px auto">
-      <div class="lamp red" id="q-r" style="width:38px;height:38px"></div>
-      <div class="lamp yellow" id="q-y" style="width:38px;height:38px"></div>
-      <div class="lamp green" id="q-g" style="width:38px;height:38px"></div>
+    <div class="lights" style="padding:7px 16px;margin:2px auto">
+      <div class="lamp red" id="q-r" style="width:30px;height:30px"></div>
+      <div class="lamp yellow" id="q-y" style="width:30px;height:30px"></div>
+      <div class="lamp green" id="q-g" style="width:30px;height:30px"></div>
     </div>
     <div class="card">
       <div class="qmeta" id="q-meta"></div>
@@ -118,17 +132,17 @@ footer{text-align:center;color:#e9c8ff;font-size:13px;line-height:1.7;margin-top
 
   <!-- 結算 -->
   <section id="scr-result" class="hidden">
-    <h1 style="font-size:30px">🏁 挑戰完成</h1>
+    <h1 style="font-size:26px">🏁 挑戰完成</h1>
     <div class="card" style="text-align:center">
       <p id="result-title" style="font-weight:900;font-size:20px;color:#6d1b7b"></p>
       <div class="bigscore"><span id="result-score">0</span><span style="font-size:24px" id="result-total"> / 3 分</span></div>
       <p id="result-msg"></p>
       <div class="host">關主收尾：「健康關係不是控制，而是彼此尊重；遇到危險可以求助，不需要獨自承擔。」</div>
     </div>
-    <div class="card review" id="review-card">
-      <h2>📋 本局情境回顧</h2>
+    <details class="card review" id="review-card">
+      <summary>📋 本局情境回顧（點開查看）</summary>
       <ul id="review-list"></ul>
-    </div>
+    </details>
     <div class="safe">⚠️ 立即危險請撥 <b>110</b> 警察報案專線；保護諮詢與求助請撥 <b>113</b> 保護專線。</div>
     <button class="btn btn-main" onclick="startGame(totalCards)">🔄 再挑戰一次</button>
     <button class="btn btn-sub" onclick="goHome()">回主畫面</button>
