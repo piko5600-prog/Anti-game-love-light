@@ -72,6 +72,13 @@ footer{text-align:center;color:#e9c8ff;font-size:12px;line-height:1.55;margin-to
  .bigscore{font-size:36px}.review li{font-size:13px;margin:4px 0}
  footer{margin-top:6px}
 }
+@media(max-height:680px){
+ .wrap{padding:6px 12px 8px}h1{font-size:23px}.sub{font-size:12px;margin:1px 0 4px}
+ .lights{padding:5px 14px;gap:10px;margin:3px auto}.lamp{width:30px;height:30px}
+ .card{padding:8px 11px;margin:6px 0}.card h2{font-size:15px}.card p,.card li{font-size:13px;line-height:1.45}
+ .rule{margin:3px 0}.btn{padding:9px;font-size:15px;margin:5px 0}
+ .safe{font-size:13px;padding:6px 9px;margin:6px 0}footer{font-size:11px;margin-top:4px}
+}
 </style>
 </head>
 <body>
@@ -543,7 +550,7 @@ const DATA = {
 const CATS = DATA.cats, QS = DATA.qs;
 const ANS_NAME = {red:'🔴 紅燈', yellow:'🟡 黃燈', green:'🟢 綠燈'};
 const COLORS = ['#ff5e8a','#ff9a3d','#ffd23d','#7ed957','#2ee6a8','#3dc6ff','#5e8bff','#9b5eff','#e05eff','#ff5ec4','#ff6b6b','#ffa94d'];
-let totalCards=3, round=0, score=0, usedIds=new Set(), usedCats=[], current=null, wheelDeg=0, spinning=false, history=[];
+let totalCards=3, round=0, score=0, usedIds=new Set(), usedCats=[], current=null, wheelDeg=0, spinning=false, history=[], spinSeq=0, answered=false;
 
 // 主畫面燈號輪播
 let lampIdx=0; const lampIds=['lamp-r','lamp-y','lamp-g'];
@@ -566,7 +573,7 @@ setInterval(()=>{ lampIds.forEach((id,i)=>document.getElementById(id).classList.
 })();
 
 function show(id){ ['scr-home','scr-wheel','scr-quiz','scr-result'].forEach(s=>document.getElementById(s).classList.toggle('hidden',s!==id)); window.scrollTo(0,0); }
-function goHome(){ show('scr-home'); }
+function goHome(){ spinSeq++; spinning=false; show('scr-home'); }
 function hud(){
   document.getElementById('hud-round').textContent='第 '+round+' / '+totalCards+' 張';
   document.getElementById('hud-score').textContent='得分 '+score;
@@ -574,6 +581,7 @@ function hud(){
   document.getElementById('hud-score2').textContent='得分 '+score;
 }
 function startGame(n){
+  spinSeq++; spinning=false; answered=false;
   totalCards=n; round=1; score=0; usedIds=new Set(); usedCats=[]; history=[];
   document.getElementById('cat-name').textContent='12 類主題轉盤';
   document.getElementById('host-open').textContent='歡迎挑戰愛情紅綠燈！請聽情境，判斷這個行為是綠燈、黃燈還是紅燈，並說明原因。';
@@ -581,7 +589,7 @@ function startGame(n){
   hud(); show('scr-wheel');
 }
 function spin(){
-  if(spinning) return; spinning=true;
+  if(spinning) return; spinning=true; const seq=++spinSeq;
   document.getElementById('btn-spin').disabled=true;
   // 抽主題（本局盡量不重複類別）
   let pool=CATS.filter(c=>!usedCats.includes(c.id));
@@ -594,15 +602,17 @@ function spin(){
   document.getElementById('wheel').style.transform='rotate('+wheelDeg+'deg)';
   document.getElementById('cat-name').textContent='轉盤轉動中…';
   setTimeout(()=>{
+    if(seq!==spinSeq) return;
     spinning=false;
     document.getElementById('cat-name').textContent='主題：'+cat.name;
     const cards=QS.filter(q=>q.cat===cat.id && !usedIds.has(q.id));
     current=cards[Math.floor(Math.random()*cards.length)];
     usedIds.add(current.id);
-    setTimeout(showQuiz,700);
+    setTimeout(()=>{ if(seq===spinSeq) showQuiz(); },700);
   },3300);
 }
 function showQuiz(){
+  answered=false;
   hud();
   const cat=CATS.find(c=>c.id===current.cat);
   document.getElementById('q-meta').textContent='主題 '+cat.id+'｜'+cat.name+'　情境卡 '+current.id;
@@ -614,6 +624,7 @@ function showQuiz(){
   show('scr-quiz');
 }
 function answer(a){
+  if(answered||!current) return; answered=true;
   const ok = a===current.answer;
   if(ok) score++;
   history.push({q:current, picked:a, ok:ok});
@@ -632,6 +643,7 @@ function answer(a){
   btn.classList.remove('hidden');
 }
 function nextRound(){
+  if(!answered) return; answered=false;
   if(round>=totalCards){ showResult(); return; }
   round++; hud();
   document.getElementById('cat-name').textContent='12 類主題轉盤';
