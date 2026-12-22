@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>愛情紅綠燈｜親密關係暴力防治闖關遊戲</title>
+<meta name="description" content="愛情紅綠燈：12類主題轉盤、48張情境卡，判斷紅燈黃燈綠燈，辨識健康互動、關係警訊與暴力控制。立即危險撥110，保護諮詢撥113。">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#2b1055">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;background:linear-gradient(180deg,#2b1055 0%,#4a1d6b 45%,#7b2d5b 100%);color:#fff;min-height:100vh}
+.wrap{max-width:520px;margin:0 auto;padding:18px 16px 40px}
+.hidden{display:none!important}
+h1{font-size:38px;text-align:center;letter-spacing:2px;text-shadow:0 3px 12px rgba(0,0,0,.4)}
+.sub{text-align:center;color:#ffd9ec;margin:6px 0 14px;font-size:15px;line-height:1.6}
+.lights{display:flex;flex-direction:column;align-items:center;gap:10px;background:#1c1c22;border:3px solid #444;border-radius:26px;width:104px;margin:10px auto;padding:16px 0;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.lamp{width:58px;height:58px;border-radius:50%;background:#333;transition:all .35s}
+.lamp.red.on{background:#ff3b30;box-shadow:0 0 34px #ff3b30}
+.lamp.yellow.on{background:#ffcc00;box-shadow:0 0 34px #ffcc00}
+.lamp.green.on{background:#2ee66b;box-shadow:0 0 34px #2ee66b}
+.card{background:rgba(255,255,255,.96);color:#33203f;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.card h2{font-size:19px;color:#6d1b7b;margin-bottom:8px}
+.card p,.card li{font-size:16px;line-height:1.75}
+.card ul{padding-left:20px}
+.rule{display:flex;gap:10px;align-items:flex-start;margin:8px 0}
+.dot{flex:0 0 22px;width:22px;height:22px;border-radius:50%;margin-top:3px}
+.dot.r{background:#ff3b30}.dot.y{background:#ffcc00}.dot.g{background:#2ee66b}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:16px;font-size:19px;font-weight:800;cursor:pointer;margin:10px 0;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+.btn:active{transform:scale(.98)}
+.btn-main{background:linear-gradient(90deg,#ff5e8a,#ff9a3d);color:#fff}
+.btn-sub{background:#fff;color:#6d1b7b}
+.btn-ghost{background:rgba(255,255,255,.15);color:#fff;border:2px solid rgba(255,255,255,.5)}
+.safe{background:#fff3f3;color:#8c1d18;border-radius:14px;padding:12px 14px;font-size:16px;line-height:1.7;text-align:center;margin:14px 0;font-weight:700}
+.hud{display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,.3);border-radius:14px;padding:10px 14px;font-size:16px;font-weight:700;margin-bottom:12px}
+.wheelbox{position:relative;width:300px;height:300px;margin:8px auto}
+#wheel{width:300px;height:300px;transition:transform 3.2s cubic-bezier(.12,.8,.16,1)}
+.pointer{position:absolute;top:-6px;left:50%;transform:translateX(-50%);font-size:34px;color:#ffcc00;text-shadow:0 2px 6px rgba(0,0,0,.6);z-index:2}
+.catname{text-align:center;font-size:24px;font-weight:900;min-height:36px;margin:8px 0}
+.scene{font-size:20px;line-height:1.8;font-weight:700}
+.qmeta{color:#8a5aa0;font-size:14px;font-weight:800;margin-bottom:8px}
+.choices{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:16px}
+.choice{border:3px solid #ddd;background:#fff;border-radius:16px;padding:14px 4px;font-size:18px;font-weight:900;cursor:pointer;color:#33203f}
+.choice .cdot{display:block;width:40px;height:40px;border-radius:50%;margin:0 auto 8px}
+.choice[data-a="red"] .cdot{background:#ff3b30}.choice[data-a="yellow"] .cdot{background:#ffcc00}.choice[data-a="green"] .cdot{background:#2ee66b}
+.choice:disabled{opacity:.55}
+.choice.correct{border-color:#2ee66b;background:#eafff1;opacity:1}
+.choice.wrong{border-color:#ff3b30;background:#fff0f0;opacity:1}
+.feedback{border-radius:16px;padding:16px;margin-top:16px;font-size:17px;line-height:1.75}
+.feedback.ok{background:#eafff1;color:#14532d}
+.feedback.no{background:#fff7e0;color:#6b4e00}
+.feedback b{font-size:19px}
+.host{margin-top:10px;font-size:15px;color:#6d1b7b;background:#f7e8ff;border-radius:12px;padding:10px 12px;line-height:1.7}
+.bigscore{text-align:center;font-size:56px;font-weight:900;margin:6px 0}
+.review li{margin:10px 0}
+.tag{display:inline-block;border-radius:999px;padding:2px 10px;color:#fff;font-size:13px;font-weight:800;margin-right:6px}
+.tag.red{background:#ff3b30}.tag.yellow{background:#e6a800}.tag.green{background:#18b957}
+footer{text-align:center;color:#e9c8ff;font-size:13px;line-height:1.7;margin-top:18px}
+@media(max-width:380px){h1{font-size:32px}.wheelbox,#wheel{width:264px;height:264px}.scene{font-size:18px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- 主畫面 -->
+  <section id="scr-home">
+    <h1>🚦 愛情紅綠燈</h1>
+    <p class="sub">親密關係暴力防治闖關遊戲<br>辨識健康互動、關係警訊及暴力控制</p>
+    <div class="lights" aria-hidden="true">
+      <div class="lamp red on" id="lamp-r"></div>
+      <div class="lamp yellow" id="lamp-y"></div>
+      <div class="lamp green" id="lamp-g"></div>
+    </div>
+    <div class="card">
+      <h2>🎡 怎麼玩</h2>
+      <p>① 轉動 12 類主題轉盤　② 抽取該類 4 張情境卡中的 1 張<br>③ 閱讀情境，判斷是紅燈、黃燈還是綠燈　④ 看說明補充觀念<br>每完成 1 張情境卡得 1 分，答錯不倒扣。</p>
+      <div class="rule"><span class="dot g"></span><p><b>綠燈</b>：尊重彼此界線與選擇，以溝通建立信任，雙方感到自在與安全。</p></div>
+      <div class="rule"><span class="dot y"></span><p><b>黃燈</b>：行為可能造成不舒服或壓力，需確認意願、溝通並檢視是否尊重界線。</p></div>
+      <div class="rule"><span class="dot r"></span><p><b>紅燈</b>：強迫、威脅、監控、侵犯隱私或身體自主，造成恐懼、焦慮或傷害。</p></div>
+    </div>
+    <button class="btn btn-main" onclick="startGame(3)">🌱 基本挑戰（3 張卡）</button>
+    <button class="btn btn-sub" onclick="startGame(5)">🔥 進階挑戰（5 張卡）</button>
+    <div class="safe">⚠️ 安全提醒：立即危險請撥 <b>110</b>；保護諮詢與求助請撥 <b>113</b> 保護專線。</div>
+    <footer>主持原則：不要求分享個人受暴經驗・不責怪受害者・不羞辱答題者<br>以行為、意願及界線為討論焦點</footer>
+  </section>
+
+  <!-- 轉盤 -->
+  <section id="scr-wheel" class="hidden">
+    <div class="hud"><span id="hud-round">第 1 / 3 張</span><span id="hud-score">得分 0</span></div>
+    <p class="sub" id="host-open">歡迎挑戰愛情紅綠燈！轉動轉盤抽主題。</p>
+    <div class="wheelbox"><div class="pointer">▼</div><svg id="wheel" viewBox="0 0 300 300"></svg></div>
+    <div class="catname" id="cat-name">12 類主題轉盤</div>
+    <button class="btn btn-main" id="btn-spin" onclick="spin()">🎡 轉動轉盤</button>
+    <button class="btn btn-ghost" onclick="goHome()">回主畫面</button>
+  </section>
+
+  <!-- 答題 -->
+  <section id="scr-quiz" class="hidden">
+    <div class="hud"><span id="hud-round2">第 1 / 3 張</span><span id="hud-score2">得分 0</span></div>
+    <div class="lights" style="width:76px;padding:10px 0;margin:4px auto">
+      <div class="lamp red" id="q-r" style="width:38px;height:38px"></div>
+      <div class="lamp yellow" id="q-y" style="width:38px;height:38px"></div>
+      <div class="lamp green" id="q-g" style="width:38px;height:38px"></div>
+    </div>
+    <div class="card">
+      <div class="qmeta" id="q-meta"></div>
+      <p class="scene" id="q-scene"></p>
+      <p style="margin-top:10px;color:#6d1b7b;font-weight:800">這個行為是紅燈、黃燈，還是綠燈？</p>
+      <div class="choices">
+        <button class="choice" data-a="red" onclick="answer('red')"><span class="cdot"></span>🔴 紅燈</button>
+        <button class="choice" data-a="yellow" onclick="answer('yellow')"><span class="cdot"></span>🟡 黃燈</button>
+        <button class="choice" data-a="green" onclick="answer('green')"><span class="cdot"></span>🟢 綠燈</button>
+      </div>
+      <div id="q-feedback"></div>
+    </div>
+    <button class="btn btn-main hidden" id="btn-next" onclick="nextRound()">下一張 ➜</button>
+  </section>
+
+  <!-- 結算 -->
+  <section id="scr-result" class="hidden">
+    <h1 style="font-size:30px">🏁 挑戰完成</h1>
+    <div class="card" style="text-align:center">
+      <p id="result-title" style="font-weight:900;font-size:20px;color:#6d1b7b"></p>
+      <div class="bigscore"><span id="result-score">0</span><span style="font-size:24px" id="result-total"> / 3 分</span></div>
+      <p id="result-msg"></p>
+      <div class="host">關主收尾：「健康關係不是控制，而是彼此尊重；遇到危險可以求助，不需要獨自承擔。」</div>
+    </div>
+    <div class="card review" id="review-card">
+      <h2>📋 本局情境回顧</h2>
+      <ul id="review-list"></ul>
+    </div>
+    <div class="safe">⚠️ 立即危險請撥 <b>110</b> 警察報案專線；保護諮詢與求助請撥 <b>113</b> 保護專線。</div>
+    <button class="btn btn-main" onclick="startGame(totalCards)">🔄 再挑戰一次</button>
+    <button class="btn btn-sub" onclick="goHome()">回主畫面</button>
+  </section>
+</div>
+
+<script>
+const DATA = {
+ "cats": [
+  {
+   "id": "01",
+   "name": "查勤與控制"
+  },
+  {
+   "id": "02",
+   "name": "侵犯隱私"
+  },
+  {
+   "id": "03",
+   "name": "限制交友"
+  },
+  {
+   "id": "04",
+   "name": "恐嚇威脅"
+  },
+  {
+   "id": "05",
+   "name": "數位控制"
+  },
+  {
+   "id": "06",
+   "name": "健康關係"
+  },
+  {
+   "id": "07",
+   "name": "精神暴力"
+  },
+  {
+   "id": "08",
+   "name": "經濟控制"
+  },
+  {
+   "id": "09",
+   "name": "尊重界線"
+  },
+  {
+   "id": "10",
+   "name": "性暴力與身體自主"
+  },
+  {
+   "id": "11",
+   "name": "跟蹤騷擾"
+  },
+  {
+   "id": "12",
+   "name": "暴力威脅與求助"
+  }
+ ],
+ "qs": [
+  {
+   "id": "01-1",
+   "cat": "01",
+   "scene": "伴侶要求你每到一個地方就立刻回報位置，沒有即時回覆便生氣。",
+   "answer": "red",
+   "explain": "以回報行蹤作為服從要求，並以生氣施壓，屬控制行為。"
+  },
+  {
+   "id": "01-2",
+   "cat": "01",
+   "scene": "伴侶詢問你何時到家，表示擔心交通安全，也接受你忙碌時晚點回覆。",
+   "answer": "green",
+   "explain": "關心有尊重彈性，沒有強迫即時回報。"
+  },
+  {
+   "id": "01-3",
+   "cat": "01",
+   "scene": "伴侶常問你和誰出門、何時回家；你表示不舒服後，對方仍要求詳細交代。",
+   "answer": "yellow",
+   "explain": "需留意是否形成監控，並清楚表達界線。"
+  },
+  {
+   "id": "01-4",
+   "cat": "01",
+   "scene": "伴侶要求你開啟即時定位，並表示不開就代表不愛他。",
+   "answer": "red",
+   "explain": "以愛作為理由要求持續定位，屬情緒施壓與控制。"
+  },
+  {
+   "id": "02-1",
+   "cat": "02",
+   "scene": "伴侶未經同意拿你的手機查看私人訊息，還要求交出密碼。",
+   "answer": "red",
+   "explain": "未經同意查看手機及索取密碼，侵犯個人隱私。"
+  },
+  {
+   "id": "02-2",
+   "cat": "02",
+   "scene": "雙方自願分享照片，也都保留不分享的權利。",
+   "answer": "green",
+   "explain": "分享出於自願，並尊重拒絕的權利。"
+  },
+  {
+   "id": "02-3",
+   "cat": "02",
+   "scene": "伴侶偶爾詢問手機訊息，你感到不自在，但還沒說出界線。",
+   "answer": "yellow",
+   "explain": "應表達感受與界線，觀察對方是否尊重。"
+  },
+  {
+   "id": "02-4",
+   "cat": "02",
+   "scene": "伴侶趁你睡覺時解鎖手機，翻看聊天紀錄並質問你。",
+   "answer": "red",
+   "explain": "秘密查閱私人訊息並質問，屬侵犯隱私及控制。"
+  },
+  {
+   "id": "03-1",
+   "cat": "03",
+   "scene": "伴侶要求你不要再和某位朋友聯絡，否則就要分手。",
+   "answer": "red",
+   "explain": "以分手威脅限制交友，剝奪社交自主。"
+  },
+  {
+   "id": "03-2",
+   "cat": "03",
+   "scene": "伴侶尊重你和朋友聚會，也安排自己的社交活動。",
+   "answer": "green",
+   "explain": "彼此保有社交生活，關係平等。"
+  },
+  {
+   "id": "03-3",
+   "cat": "03",
+   "scene": "伴侶對你某位朋友有疑慮，願意說明原因並聽取你的想法。",
+   "answer": "yellow",
+   "explain": "可以溝通疑慮，但不能把疑慮變成強迫或隔離。"
+  },
+  {
+   "id": "03-4",
+   "cat": "03",
+   "scene": "伴侶常批評你的朋友，讓你逐漸不敢與朋友聯絡。",
+   "answer": "red",
+   "explain": "透過貶低與壓力使對方遠離支持網絡，是控制警訊。"
+  },
+  {
+   "id": "04-1",
+   "cat": "04",
+   "scene": "伴侶生氣時摔東西、砸手機，要求你立刻照他的話做。",
+   "answer": "red",
+   "explain": "破壞物品並迫使服從，具有恐嚇效果。"
+  },
+  {
+   "id": "04-2",
+   "cat": "04",
+   "scene": "意見不同時，雙方先暫停對話，情緒平穩後再討論。",
+   "answer": "green",
+   "explain": "暫停衝突並尊重彼此，是安全溝通方式。"
+  },
+  {
+   "id": "04-3",
+   "cat": "04",
+   "scene": "伴侶大聲責備你，事後表示願意改變，但類似情況仍反覆發生。",
+   "answer": "yellow",
+   "explain": "反覆言語威嚇不可忽視，需留意安全及行為是否改善。"
+  },
+  {
+   "id": "04-4",
+   "cat": "04",
+   "scene": "伴侶說若你離開，就要傷害你或你在乎的人。",
+   "answer": "red",
+   "explain": "明確暴力威脅，應優先確保安全並尋求協助。"
+  },
+  {
+   "id": "05-1",
+   "cat": "05",
+   "scene": "伴侶要求你交出社群密碼，並威脅公開私人對話。",
+   "answer": "red",
+   "explain": "索取密碼並以公開私訊威脅，屬數位控制。"
+  },
+  {
+   "id": "05-2",
+   "cat": "05",
+   "scene": "伴侶尊重你不分享帳密，也不要求查看私人對話。",
+   "answer": "green",
+   "explain": "尊重帳號安全與數位隱私。"
+  },
+  {
+   "id": "05-3",
+   "cat": "05",
+   "scene": "伴侶常要求你刪除某些貼文或好友，說是怕別人誤會。",
+   "answer": "yellow",
+   "explain": "需討論要求是否形成控制，不能以猜疑限制自主。"
+  },
+  {
+   "id": "05-4",
+   "cat": "05",
+   "scene": "有人未經同意散布你的私密照片或訊息。",
+   "answer": "red",
+   "explain": "未經同意散布私密內容是嚴重侵害，應保存證據並求助。"
+  },
+  {
+   "id": "06-1",
+   "cat": "06",
+   "scene": "雙方能表達感受，也能接受彼此有不同意見。",
+   "answer": "green",
+   "explain": "尊重差異與溝通是健康關係的重要基礎。"
+  },
+  {
+   "id": "06-2",
+   "cat": "06",
+   "scene": "你說今天不想見面，伴侶接受你的決定並另約時間。",
+   "answer": "green",
+   "explain": "尊重拒絕與個人安排。"
+  },
+  {
+   "id": "06-3",
+   "cat": "06",
+   "scene": "伴侶希望你多陪伴，也願意聽你說明工作與休息需求。",
+   "answer": "green",
+   "explain": "表達需求且尊重對方狀況，屬健康協調。"
+  },
+  {
+   "id": "06-4",
+   "cat": "06",
+   "scene": "伴侶說交往後不應有秘密，要求你凡事都要報備。",
+   "answer": "red",
+   "explain": "把親密關係等同交出隱私與自主，屬控制觀念。"
+  },
+  {
+   "id": "07-1",
+   "cat": "07",
+   "scene": "伴侶經常說你沒用、沒人會喜歡你，讓你覺得自己一無是處。",
+   "answer": "red",
+   "explain": "持續羞辱、貶低會傷害自尊，屬精神暴力。"
+  },
+  {
+   "id": "07-2",
+   "cat": "07",
+   "scene": "意見不同時，雙方討論事情，不攻擊對方人格。",
+   "answer": "green",
+   "explain": "就事論事並尊重人格。"
+  },
+  {
+   "id": "07-3",
+   "cat": "07",
+   "scene": "伴侶常用冷嘲熱諷開玩笑，你表示不舒服後對方願意停止。",
+   "answer": "yellow",
+   "explain": "應重視感受；停止並調整是尊重界線的表現。"
+  },
+  {
+   "id": "07-4",
+   "cat": "07",
+   "scene": "伴侶把所有問題都怪在你身上，讓你不敢表達不同意見。",
+   "answer": "red",
+   "explain": "持續責怪與壓制表達，可能形成精神控制。"
+  },
+  {
+   "id": "08-1",
+   "cat": "08",
+   "scene": "伴侶要求你交出薪水，限制你使用自己的收入。",
+   "answer": "red",
+   "explain": "控制收入與金錢使用，侵害經濟自主。"
+  },
+  {
+   "id": "08-2",
+   "cat": "08",
+   "scene": "雙方自願討論共同支出，個人帳戶與花費仍由自己管理。",
+   "answer": "green",
+   "explain": "共同財務有共識，也保有個人自主。"
+  },
+  {
+   "id": "08-3",
+   "cat": "08",
+   "scene": "伴侶希望一起規劃預算，但雙方還沒談妥可支配金額。",
+   "answer": "yellow",
+   "explain": "需要透明溝通並取得共識，不應單方面決定。"
+  },
+  {
+   "id": "08-4",
+   "cat": "08",
+   "scene": "伴侶阻止你工作或讀書，讓你只能依賴他提供生活費。",
+   "answer": "red",
+   "explain": "限制工作與經濟來源，可能造成經濟依賴與控制。"
+  },
+  {
+   "id": "09-1",
+   "cat": "09",
+   "scene": "伴侶尊重你參加社團、活動及與朋友往來的選擇。",
+   "answer": "green",
+   "explain": "尊重個人空間與社交自主。"
+  },
+  {
+   "id": "09-2",
+   "cat": "09",
+   "scene": "伴侶希望你多留時間相處，願意協調彼此行程。",
+   "answer": "green",
+   "explain": "提出需求並共同協調，沒有強迫。"
+  },
+  {
+   "id": "09-3",
+   "cat": "09",
+   "scene": "伴侶對你的活動安排有意見，但願意聽你說明並協商。",
+   "answer": "yellow",
+   "explain": "可溝通不同期待，仍須尊重自主決定。"
+  },
+  {
+   "id": "09-4",
+   "cat": "09",
+   "scene": "伴侶不准你參加活動，並以生氣或冷戰迫使你取消。",
+   "answer": "red",
+   "explain": "以情緒壓力限制活動，屬控制行為。"
+  },
+  {
+   "id": "10-1",
+   "cat": "10",
+   "scene": "你表示不想發生性行為，伴侶尊重你的拒絕。",
+   "answer": "green",
+   "explain": "任何人都有拒絕的權利，親密關係不代表同意。"
+  },
+  {
+   "id": "10-2",
+   "cat": "10",
+   "scene": "伴侶不斷要求性行為，直到你因害怕爭吵而答應。",
+   "answer": "red",
+   "explain": "在壓力或恐懼下取得的答應不是自由同意。"
+  },
+  {
+   "id": "10-3",
+   "cat": "10",
+   "scene": "雙方願意先討論界線、避孕與彼此舒適程度。",
+   "answer": "green",
+   "explain": "事前溝通、尊重意願與安全是健康互動。"
+  },
+  {
+   "id": "10-4",
+   "cat": "10",
+   "scene": "伴侶認為交往或結婚後，就可以要求對方配合性行為。",
+   "answer": "red",
+   "explain": "關係身分不等於永久同意，身體自主權仍受保障。"
+  },
+  {
+   "id": "11-1",
+   "cat": "11",
+   "scene": "分手後伴侶持續到你住處、工作地點等候，要求復合。",
+   "answer": "red",
+   "explain": "持續尾隨與堵人會威脅安全，應保存紀錄並求助。"
+  },
+  {
+   "id": "11-2",
+   "cat": "11",
+   "scene": "分手後雙方約定透過必要管道處理物品交接，並尊重界線。",
+   "answer": "green",
+   "explain": "尊重分手決定及安全界線。"
+  },
+  {
+   "id": "11-3",
+   "cat": "11",
+   "scene": "前伴侶偶爾傳訊息，你已表達不想聯絡，對方仍持續傳送。",
+   "answer": "yellow",
+   "explain": "明確拒絕後仍持續聯繫，需提高警覺並保存紀錄。"
+  },
+  {
+   "id": "11-4",
+   "cat": "11",
+   "scene": "有人利用定位、社群動態或共同朋友掌握你的行蹤。",
+   "answer": "red",
+   "explain": "未經同意追蹤或蒐集行蹤，可能構成跟蹤騷擾。"
+  },
+  {
+   "id": "12-1",
+   "cat": "12",
+   "scene": "伴侶威脅傷害你或家人，要求你服從他的要求。",
+   "answer": "red",
+   "explain": "以傷害威脅迫使服從，應優先考量安全並求助。"
+  },
+  {
+   "id": "12-2",
+   "cat": "12",
+   "scene": "朋友透露遭受伴侶威脅，你先聆聽並詢問對方需要什麼協助。",
+   "answer": "green",
+   "explain": "尊重當事人意願、提供支持，不責怪或逼迫分享。"
+  },
+  {
+   "id": "12-3",
+   "cat": "12",
+   "scene": "你不確定伴侶的言行是否已構成暴力，想先詢問專業資源。",
+   "answer": "green",
+   "explain": "不必等到傷害發生才可諮詢與求助。"
+  },
+  {
+   "id": "12-4",
+   "cat": "12",
+   "scene": "你或身邊的人正面臨立即人身危險。",
+   "answer": "red",
+   "explain": "先到安全處並撥打 110；保護諮詢可撥 113。"
+  }
+ ]
+};
+const CATS = DATA.cats, QS = DATA.qs;
+const ANS_NAME = {red:'🔴 紅燈', yellow:'🟡 黃燈', green:'🟢 綠燈'};
+const COLORS = ['#ff5e8a','#ff9a3d','#ffd23d','#7ed957','#2ee6a8','#3dc6ff','#5e8bff','#9b5eff','#e05eff','#ff5ec4','#ff6b6b','#ffa94d'];
+let totalCards=3, round=0, score=0, usedIds=new Set(), usedCats=[], current=null, wheelDeg=0, spinning=false, history=[];
+
+// 主畫面燈號輪播
+let lampIdx=0; const lampIds=['lamp-r','lamp-y','lamp-g'];
+setInterval(()=>{ lampIds.forEach((id,i)=>document.getElementById(id).classList.toggle('on', i===lampIdx)); lampIdx=(lampIdx+1)%3; },900);
+
+// 建立轉盤
+(function buildWheel(){
+  const svg=document.getElementById('wheel'); const cx=150,cy=150,r=146;
+  let html='';
+  CATS.forEach((c,i)=>{
+    const a0=(i*30-90)*Math.PI/180, a1=((i+1)*30-90)*Math.PI/180;
+    const x0=cx+r*Math.cos(a0),y0=cy+r*Math.sin(a0),x1=cx+r*Math.cos(a1),y1=cy+r*Math.sin(a1);
+    html+='<path d="M'+cx+','+cy+' L'+x0.toFixed(1)+','+y0.toFixed(1)+' A'+r+','+r+' 0 0 1 '+x1.toFixed(1)+','+y1.toFixed(1)+' Z" fill="'+COLORS[i]+'" stroke="#fff" stroke-width="2"/>';
+    const mid=((i+.5)*30-90)*Math.PI/180, tx=cx+(r-38)*Math.cos(mid), ty=cy+(r-38)*Math.sin(mid);
+    const short=c.name.length>4?c.name.slice(0,4):c.name;
+    html+='<text x="'+tx.toFixed(1)+'" y="'+ty.toFixed(1)+'" font-size="13" font-weight="800" fill="#fff" text-anchor="middle" dominant-baseline="middle" transform="rotate('+((i+.5)*30)+' '+tx.toFixed(1)+' '+ty.toFixed(1)+')">'+short+'</text>';
+  });
+  html+='<circle cx="150" cy="150" r="34" fill="#2b1055" stroke="#fff" stroke-width="3"/><text x="150" y="150" font-size="26" text-anchor="middle" dominant-baseline="middle">🚦</text>';
+  svg.innerHTML=html;
+})();
+
+function show(id){ ['scr-home','scr-wheel','scr-quiz','scr-result'].forEach(s=>document.getElementById(s).classList.toggle('hidden',s!==id)); window.scrollTo(0,0); }
+function goHome(){ show('scr-home'); }
+function hud(){
+  document.getElementById('hud-round').textContent='第 '+round+' / '+totalCards+' 張';
+  document.getElementById('hud-score').textContent='得分 '+score;
+  document.getElementById('hud-round2').textContent='第 '+round+' / '+totalCards+' 張';
+  document.getElementById('hud-score2').textContent='得分 '+score;
+}
+function startGame(n){
+  totalCards=n; round=1; score=0; usedIds=new Set(); usedCats=[]; history=[];
+  document.getElementById('cat-name').textContent='12 類主題轉盤';
+  document.getElementById('host-open').textContent='歡迎挑戰愛情紅綠燈！請聽情境，判斷這個行為是綠燈、黃燈還是紅燈，並說明原因。';
+  document.getElementById('btn-spin').disabled=false;
+  hud(); show('scr-wheel');
+}
+function spin(){
+  if(spinning) return; spinning=true;
+  document.getElementById('btn-spin').disabled=true;
+  // 抽主題（本局盡量不重複類別）
+  let pool=CATS.filter(c=>!usedCats.includes(c.id));
+  if(!pool.length) pool=CATS;
+  const cat=pool[Math.floor(Math.random()*pool.length)];
+  usedCats.push(cat.id);
+  const idx=CATS.indexOf(cat);
+  const target=360*5 - (idx*30+15);
+  wheelDeg = wheelDeg - (wheelDeg%360) + target + 360;
+  document.getElementById('wheel').style.transform='rotate('+wheelDeg+'deg)';
+  document.getElementById('cat-name').textContent='轉盤轉動中…';
+  setTimeout(()=>{
+    spinning=false;
+    document.getElementById('cat-name').textContent='主題：'+cat.name;
+    const cards=QS.filter(q=>q.cat===cat.id && !usedIds.has(q.id));
+    current=cards[Math.floor(Math.random()*cards.length)];
+    usedIds.add(current.id);
+    setTimeout(showQuiz,700);
+  },3300);
+}
+function showQuiz(){
+  hud();
+  const cat=CATS.find(c=>c.id===current.cat);
+  document.getElementById('q-meta').textContent='主題 '+cat.id+'｜'+cat.name+'　情境卡 '+current.id;
+  document.getElementById('q-scene').textContent=current.scene;
+  document.getElementById('q-feedback').innerHTML='';
+  document.getElementById('btn-next').classList.add('hidden');
+  ['q-r','q-y','q-g'].forEach(id=>document.getElementById(id).classList.remove('on'));
+  document.querySelectorAll('.choice').forEach(b=>{b.disabled=false;b.classList.remove('correct','wrong');});
+  show('scr-quiz');
+}
+function answer(a){
+  const ok = a===current.answer;
+  if(ok) score++;
+  history.push({q:current, picked:a, ok:ok});
+  document.querySelectorAll('.choice').forEach(b=>{
+    b.disabled=true;
+    if(b.dataset.a===current.answer) b.classList.add('correct');
+    else if(b.dataset.a===a) b.classList.add('wrong');
+  });
+  document.getElementById('q-'+(current.answer==='red'?'r':current.answer==='yellow'?'y':'g')).classList.add('on');
+  hud();
+  document.getElementById('q-feedback').innerHTML =
+    '<div class="feedback '+(ok?'ok':'no')+'"><b>'+(ok?'✅ 判斷正確！+1 分':'💡 建議判斷是 '+ANS_NAME[current.answer])+'</b><br>'+current.explain+
+    '<div class="host">關主補充：「判斷時不要只看對方說自己是關心或愛，而要看實際行為是否尊重意願與自主。你判斷的關鍵是什麼？對方是否有選擇權？有沒有尊重界線？」</div></div>';
+  const btn=document.getElementById('btn-next');
+  btn.textContent = round>=totalCards ? '看挑戰結果 🏁' : '下一張 ➜';
+  btn.classList.remove('hidden');
+}
+function nextRound(){
+  if(round>=totalCards){ showResult(); return; }
+  round++; hud();
+  document.getElementById('cat-name').textContent='12 類主題轉盤';
+  document.getElementById('host-open').textContent='下一張情境卡，轉動轉盤抽主題。';
+  document.getElementById('btn-spin').disabled=false;
+  show('scr-wheel');
+}
+function showResult(){
+  document.getElementById('result-score').textContent=score;
+  document.getElementById('result-total').textContent=' / '+totalCards+' 分';
+  const ratio=score/totalCards;
+  document.getElementById('result-title').textContent = ratio===1?'🟢 綠燈守護者':ratio>=0.6?'🟡 警訊辨識家':'🔴 關係觀察員';
+  document.getElementById('result-msg').textContent = ratio===1
+    ? '全部判斷正確！你能清楚分辨尊重界線的綠燈、需要溝通的黃燈與控制傷害的紅燈。'
+    : ratio>=0.6 ? '辨識力不錯！記得黃燈要確認意願與界線，紅燈要優先確保安全並求助。'
+    : '沒關係，答錯不倒扣、也不羞辱。回顧下方情境，記住：看實際行為是否尊重意願與自主。';
+  document.getElementById('review-list').innerHTML = history.map(h=>{
+    const cat=CATS.find(c=>c.id===h.q.cat);
+    return '<li><span class="tag '+h.q.answer+'">'+ANS_NAME[h.q.answer]+'</span><b>'+cat.name+'</b> '+(h.ok?'✅':'（你選了 '+ANS_NAME[h.picked]+'）')+'<br>'+h.q.scene+'<br><span style="color:#666">'+h.q.explain+'</span></li>';
+  }).join('');
+  show('scr-result');
+}
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
+</script>
+</body>
+</html>
