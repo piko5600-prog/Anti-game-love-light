@@ -1,5 +1,5 @@
 // 愛情紅綠燈｜親密關係暴力防治闖關遊戲 — 離線快取
-const CACHE_NAME = 'love-light-v3';
+const CACHE_NAME = 'love-light-v4';
 const NAV_TIMEOUT_MS = 2500;
 const NAV_NOCACHE_TIMEOUT_MS = 20000;
 const FALLBACK_HTML = '<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>fallback</title></head>'
@@ -14,7 +14,8 @@ const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './icon.svg'
+  './icon.svg',
+  './assets.js'
 ];
 
 self.addEventListener('install', (event) => {

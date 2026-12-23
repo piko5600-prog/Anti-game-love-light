@@ -34,9 +34,11 @@ h1{font-size:30px;text-align:center;letter-spacing:2px;text-shadow:0 3px 12px rg
 .btn-ghost{background:rgba(255,255,255,.15);color:#fff;border:2px solid rgba(255,255,255,.5)}
 .safe{background:#fff3f3;color:#8c1d18;border-radius:12px;padding:8px 12px;font-size:15px;line-height:1.55;text-align:center;margin:10px 0;font-weight:700}
 .hud{display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,.3);border-radius:12px;padding:8px 12px;font-size:15px;font-weight:700;margin-bottom:8px}
-.wheelbox{position:relative;width:252px;height:252px;margin:4px auto}
-#wheel{width:252px;height:252px;transition:transform 3.2s cubic-bezier(.12,.8,.16,1)}
-.pointer{position:absolute;top:-6px;left:50%;transform:translateX(-50%);font-size:30px;color:#ffcc00;text-shadow:0 2px 6px rgba(0,0,0,.6);z-index:2}
+.wheelbox{position:relative;width:340px;height:340px;margin:4px auto}
+#wheel-rotor{position:absolute;inset:0;transition:transform 3.2s cubic-bezier(.12,.8,.16,1)}
+#wheel,#wheel-img{position:absolute;inset:0;width:340px;height:340px}
+#wheel-img{border-radius:50%;object-fit:cover;display:none}
+.pointer{position:absolute;top:-12px;left:50%;transform:translateX(-50%);font-size:34px;color:#ff2222;text-shadow:0 0 3px #fff,0 2px 6px rgba(0,0,0,.6);z-index:2}
 .catname{text-align:center;font-size:21px;font-weight:900;min-height:30px;margin:5px 0}
 .scene{font-size:18px;line-height:1.6;font-weight:700}
 .qmeta{color:#8a5aa0;font-size:13px;font-weight:800;margin-bottom:5px}
@@ -60,13 +62,13 @@ h1{font-size:30px;text-align:center;letter-spacing:2px;text-shadow:0 3px 12px rg
 .tag{display:inline-block;border-radius:999px;padding:1px 9px;color:#fff;font-size:12px;font-weight:800;margin-right:6px}
 .tag.red{background:#ff3b30}.tag.yellow{background:#e6a800}.tag.green{background:#18b957}
 footer{text-align:center;color:#e9c8ff;font-size:12px;line-height:1.55;margin-top:8px}
-@media(max-width:380px){h1{font-size:27px}.wheelbox,#wheel{width:230px;height:230px}.scene{font-size:17px}.lamp{width:38px;height:38px}}
+@media(max-width:380px){h1{font-size:27px}.wheelbox,#wheel,#wheel-img{width:318px;height:318px}.scene{font-size:17px}.lamp{width:38px;height:38px}}
 @media(max-height:760px){
  .wrap{padding:8px 12px 10px}h1{font-size:26px}.sub{font-size:13px;margin:2px 0 6px}
  .lights{padding:7px 16px;gap:12px;margin:4px auto}.lamp{width:36px;height:36px}
  .card{padding:10px 12px;margin:8px 0}.card p,.card li{font-size:14px;line-height:1.5}
  .btn{padding:10px;font-size:16px;margin:6px 0}.safe{font-size:14px;padding:7px 10px;margin:8px 0}
- .wheelbox,#wheel{width:222px;height:222px}.catname{font-size:19px;min-height:26px}
+ .wheelbox,#wheel,#wheel-img{width:308px;height:308px}.catname{font-size:19px;min-height:26px}
  .scene{font-size:16px}.choice{padding:8px 2px}.choice .cdot{width:28px;height:28px}
  .feedback{font-size:14px;padding:10px;margin-top:10px}.host{font-size:13px}
  .bigscore{font-size:36px}.review li{font-size:13px;margin:4px 0}
@@ -109,7 +111,7 @@ footer{text-align:center;color:#e9c8ff;font-size:12px;line-height:1.55;margin-to
   <section id="scr-wheel" class="hidden">
     <div class="hud"><span id="hud-round">第 1 / 3 張</span><span id="hud-score">得分 0</span></div>
     <p class="sub" id="host-open">歡迎挑戰愛情紅綠燈！轉動轉盤抽主題。</p>
-    <div class="wheelbox"><div class="pointer">▼</div><svg id="wheel" viewBox="0 0 300 300"></svg></div>
+    <div class="wheelbox"><div class="pointer">▼</div><div id="wheel-rotor"><svg id="wheel" viewBox="0 0 300 300"></svg><img id="wheel-img" alt="愛情紅綠燈 12 類主題轉盤"></div></div>
     <div class="catname" id="cat-name">12 類主題轉盤</div>
     <button class="btn btn-main" id="btn-spin" onclick="spin()">🎡 轉動轉盤</button>
     <button class="btn btn-ghost" onclick="goHome()">回主畫面</button>
@@ -572,6 +574,16 @@ setInterval(()=>{ lampIds.forEach((id,i)=>document.getElementById(id).classList.
   svg.innerHTML=html;
 })();
 
+// 轉盤圖背景載入（assets.js），到齊換掉 SVG 佔位；圖中 12 格與類別同序、格界在正上方，旋轉公式不變
+(function loadWheelImg(){
+  const s=document.createElement('script'); s.src='assets.js';
+  s.onload=()=>{ if(!window.WHEEL_IMG) return;
+    const img=document.getElementById('wheel-img');
+    img.onload=()=>{ img.style.display='block'; document.getElementById('wheel').style.display='none'; };
+    img.src=window.WHEEL_IMG;
+  };
+  document.head.appendChild(s);
+})();
 function show(id){ ['scr-home','scr-wheel','scr-quiz','scr-result'].forEach(s=>document.getElementById(s).classList.toggle('hidden',s!==id)); window.scrollTo(0,0); }
 function goHome(){ spinSeq++; spinning=false; show('scr-home'); }
 function hud(){
@@ -599,7 +611,7 @@ function spin(){
   const idx=CATS.indexOf(cat);
   const target=360*5 - (idx*30+15);
   wheelDeg = wheelDeg - (wheelDeg%360) + target + 360;
-  document.getElementById('wheel').style.transform='rotate('+wheelDeg+'deg)';
+  document.getElementById('wheel-rotor').style.transform='rotate('+wheelDeg+'deg)';
   document.getElementById('cat-name').textContent='轉盤轉動中…';
   setTimeout(()=>{
     if(seq!==spinSeq) return;
